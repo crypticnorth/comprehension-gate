@@ -1,0 +1,12 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local lesson output (only relevant if you run /teach inside this repo)
+/learning/

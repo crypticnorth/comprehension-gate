@@ -1,0 +1,27 @@
+{
+  "//": "OPTIONAL. Rename to hooks.json (plugin) or merge into .claude/settings.json (copy-install) to enable the gate nudge. /teach works without any hook.",
+  "//plugin": "As a plugin, ${CLAUDE_PLUGIN_ROOT} resolves to the plugin root.",
+  "//copy-install": "Copy-installed, replace ${CLAUDE_PLUGIN_ROOT}/hooks/teaching.sh with .claude/hooks/teaching.sh.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/teaching.sh\""
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/teaching.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}

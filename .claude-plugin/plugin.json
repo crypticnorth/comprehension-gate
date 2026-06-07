@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "comprehension-gate",
+  "displayName": "Comprehension Gate",
+  "version": "0.1.0",
+  "description": "Sage Whitaker teaches the work back to you — restate, quiz, and verify you can defend every decision before you call it done. Produces a per-lesson ledger plus an interactive offline HTML companion, and closes with an honest, log-derived assessment.",
+  "author": {
+    "name": "Cryptic North",
+    "url": "https://github.com/crypticnorth"
+  },
+  "homepage": "https://github.com/crypticnorth/comprehension-gate",
+  "repository": "https://github.com/crypticnorth/comprehension-gate",
+  "license": "MIT",
+  "keywords": [
+    "teaching",
+    "learning",
+    "comprehension",
+    "education",
+    "socratic",
+    "onboarding",
+    "mentorship",
+    "code-review"
+  ],
+  "agents": []
+}

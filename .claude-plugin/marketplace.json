@@ -1,0 +1,23 @@
+{
+  "name": "crypticnorth",
+  "owner": {
+    "name": "Cryptic North",
+    "url": "https://github.com/crypticnorth"
+  },
+  "metadata": {
+    "description": "Cryptic North's Claude Code plugins.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "comprehension-gate",
+      "source": "./",
+      "description": "Verify you deeply understand a change before calling it done — a Socratic teach -> quiz -> gate loop, with a per-lesson ledger, an interactive offline HTML companion, and an honest closing assessment.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Cryptic North"
+      },
+      "keywords": ["teaching", "learning", "comprehension", "socratic"]
+    }
+  ]
+}

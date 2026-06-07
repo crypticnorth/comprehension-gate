@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Comprehension Gate — Lesson</title>
+<!--
+  Comprehension Gate — interactive lesson companion (reference engine).
+  Self-contained, offline, no external scripts. To author a new lesson, edit ONLY:
+    1) the LESSON data array,  2) STORAGE_KEY,  3) the <title> + header/footer text.
+  Do not edit the engine below the "ENGINE" banner. See rules/teaching-protocol.md.
+-->
+<style>
+  :root {
+    --bg: oklch(97% 0.012 85);
+    --surface: oklch(99% 0.006 85);
+    --surface-2: oklch(95% 0.014 85);
+    --ink: oklch(28% 0.02 60);
+    --ink-soft: oklch(45% 0.02 60);
+    --ink-faint: oklch(60% 0.015 60);
+    --line: oklch(88% 0.014 75);
+    --accent: oklch(58% 0.10 195);
+    --accent-soft: oklch(58% 0.10 195 / 0.12);
+    --sage: oklch(62% 0.11 150);
+    --sage-soft: oklch(62% 0.11 150 / 0.14);
+    --amber: oklch(72% 0.13 75);
+    --amber-soft: oklch(72% 0.13 75 / 0.16);
+    --clay: oklch(58% 0.14 30);
+    --clay-soft: oklch(58% 0.14 30 / 0.12);
+    --radius: 14px;
+    --shadow: 0 1px 2px oklch(28% 0.02 60 / 0.06), 0 6px 20px oklch(28% 0.02 60 / 0.07);
+    --maxw: 760px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: oklch(22% 0.012 250);
+      --surface: oklch(26% 0.014 250);
+      --surface-2: oklch(30% 0.016 250);
+      --ink: oklch(92% 0.012 85);
+      --ink-soft: oklch(78% 0.014 85);
+      --ink-faint: oklch(64% 0.014 85);
+      --line: oklch(38% 0.016 250);
+      --accent: oklch(72% 0.10 195);
+      --accent-soft: oklch(72% 0.10 195 / 0.16);
+      --sage: oklch(74% 0.11 150);
+      --sage-soft: oklch(74% 0.11 150 / 0.18);
+      --shadow: 0 1px 2px oklch(0% 0 0 / 0.3), 0 6px 22px oklch(0% 0 0 / 0.32);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.62 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 2rem 1.1rem 5rem;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; }
+  header.top { margin-bottom: 1.6rem; }
+  .kicker { font-size: 0.74rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+  h1 { font-size: clamp(1.5rem, 1rem + 2.4vw, 2.1rem); line-height: 1.15; margin: 0.3rem 0 0.5rem; }
+  .sub { color: var(--ink-soft); margin: 0; }
+  .gate {
+    display: flex; align-items: center; gap: 0.7rem; margin-top: 1.1rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 0.7rem 0.95rem; box-shadow: var(--shadow);
+  }
+  .gate .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); flex: none; }
+  .gate.verified .dot { background: var(--sage); box-shadow: 0 0 0 4px var(--sage-soft); }
+  .gate .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); font-weight: 800; }
+  .gate .state { font-weight: 800; }
+  .gate .bar { flex: 1; height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .gate .bar > i { display: block; height: 100%; width: 0; background: var(--sage); transition: width 0.4s ease; }
+  .bucket { margin-top: 2.1rem; }
+  .bucket > h2 { font-size: 1.04rem; margin: 0 0 0.2rem; display: flex; align-items: baseline; gap: 0.55rem; }
+  .bucket > h2 .n { font-size: 0.7rem; font-weight: 800; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; }
+  .bucket > .blurb { color: var(--ink-faint); font-size: 0.86rem; margin: 0 0 0.9rem; font-style: italic; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 1.05rem 1.15rem; margin-bottom: 0.9rem;
+  }
+  .card .head { display: flex; align-items: center; gap: 0.6rem; }
+  .card .badge { font-size: 0.66rem; font-weight: 800; padding: 0.12rem 0.45rem; border-radius: 999px; letter-spacing: 0.06em; text-transform: uppercase; flex: none; }
+  .badge.ns { background: var(--surface-2); color: var(--ink-faint); }
+  .badge.ip { background: var(--amber-soft); color: var(--amber); }
+  .badge.done { background: var(--sage-soft); color: var(--sage); }
+  .card h3 { font-size: 1rem; margin: 0; }
+  .card .body { margin-top: 0.7rem; }
+  .restate label { font-weight: 700; font-size: 0.9rem; display: block; margin-bottom: 0.3rem; }
+  .restate .hint { color: var(--ink-faint); font-size: 0.8rem; font-weight: 400; }
+  textarea {
+    width: 100%; min-height: 64px; resize: vertical; padding: 0.6rem 0.7rem;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink);
+    font: inherit; font-size: 0.92rem;
+  }
+  textarea:focus, button:focus-visible, .opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); border-radius: 10px; padding: 0.5rem 0.85rem; font-weight: 700; font-size: 0.9rem;
+  }
+  button.primary { background: var(--accent); color: white; border-color: transparent; }
+  button:hover { filter: brightness(1.03); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.7rem; }
+  .teach { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px dashed var(--line); }
+  .teach p { margin: 0 0 0.7rem; }
+  .eli-tabs { display: inline-flex; gap: 0.25rem; background: var(--surface-2); padding: 0.2rem; border-radius: 999px; }
+  .eli-tabs button { border: none; background: transparent; padding: 0.25rem 0.6rem; font-size: 0.78rem; border-radius: 999px; }
+  .eli-tabs button[aria-selected="true"] { background: var(--surface); box-shadow: var(--shadow); color: var(--accent); }
+  pre.code {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 0.7rem 0.8rem; overflow-x: auto; font: 0.82rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    margin: 0.4rem 0 0; white-space: pre;
+  }
+  pre.code .cap { display: block; color: var(--ink-faint); font-size: 0.72rem; margin-bottom: 0.35rem; }
+  .quiz { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--line); }
+  .quiz .q { font-weight: 700; margin: 0 0 0.55rem; }
+  .opt {
+    display: block; border: 1px solid var(--line); border-radius: 10px; padding: 0.55rem 0.7rem;
+    margin-bottom: 0.45rem; cursor: pointer; background: var(--bg); transition: border-color 0.15s;
+  }
+  .opt:hover { border-color: var(--accent); }
+  .opt input { margin-right: 0.5rem; }
+  .opt .why { display: none; margin-top: 0.45rem; font-size: 0.84rem; color: var(--ink-soft); padding-left: 1.4rem; }
+  .answered .opt { cursor: default; }
+  .answered .opt .why { display: block; }
+  .opt.correct { border-color: var(--sage); background: var(--sage-soft); }
+  .opt.wrong-pick { border-color: var(--clay); background: var(--clay-soft); }
+  .verdict { font-weight: 800; margin: 0.5rem 0 0; }
+  .verdict.ok { color: var(--sage); }
+  .verdict.no { color: var(--clay); }
+  .finale {
+    margin-top: 2.4rem; text-align: center; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.6rem 1.2rem;
+  }
+  .finale.locked { opacity: 0.72; }
+  .finale h2 { margin: 0.2rem 0 0.4rem; }
+  .finale .seal { font-size: 2.2rem; }
+  footer.foot { margin-top: 2.2rem; color: var(--ink-faint); font-size: 0.78rem; text-align: center; }
+  footer.foot a { color: var(--accent); }
+  .reset { background: transparent; border: none; color: var(--ink-faint); text-decoration: underline; font-size: 0.78rem; padding: 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">Comprehension Gate 🧭</div>
+    <h1 id="lessonTitle">Wrapping a money transfer in a database transaction</h1>
+    <p class="sub" id="lessonSub">A worked example lesson. Restate first, reveal the teaching, then pass the quiz to master each item. Your progress saves in this browser.</p>
+    <div class="gate" id="gate" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        <div class="label">Comprehension</div>
+        <div class="state" id="gateState">PENDING</div>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="gateBar"></i></div>
+      <strong id="gateCount" aria-hidden="true"></strong>
+    </div>
+  </header>
+
+  <main id="root"></main>
+
+  <section class="finale locked" id="finale" aria-live="polite">
+    <div class="seal" id="finaleSeal">🔒</div>
+    <h2 id="finaleTitle">Comprehension gate: locked</h2>
+    <p id="finaleText">Master every item above to unlock the gate.</p>
+  </section>
+
+  <footer class="foot">
+    <p>Comprehension Gate — self-paced companion. <button class="reset" id="resetBtn" type="button">Reset my progress</button></p>
+    <p id="footStamp"></p>
+  </footer>
+</div>
+
+<script>
+/* =========================================================================
+   LESSON DATA — edit THIS (and STORAGE_KEY + the title/sub above) per lesson.
+   Each item: { id, bucket: 1|2|3, title, restate, eli:{5,14,pro}, code?:{cap,text},
+                quiz:{ q, options:[{ t, correct, why }] } }
+   Buckets: 1 = the problem · 2 = the solution · 3 = the broader context.
+   ========================================================================= */
+const STORAGE_KEY = "comprehension-gate:example-db-transaction";
+
+const BUCKETS = {
+  1: { name: "The problem", blurb: "What it is · why it existed · the branches considered and rejected." },
+  2: { name: "The solution", blurb: "Why it was resolved this way · the trade-offs · the edge cases." },
+  3: { name: "The broader context", blurb: "Why it matters · what it impacts downstream." },
+};
+
+const LESSON = [
+  {
+    id: "P1", bucket: 1, title: "The two-step write and partial failure",
+    restate: "A transfer debits one account and credits another — two separate writes. In your own words: what bad thing can happen if the first write succeeds and the second one fails?",
+    eli: {
+      5: "Imagine taking a coin out of one jar to put in another, but you drop it on the way. The first jar lost a coin and the second never got one — the coin just vanished.",
+      14: "A transfer is two updates: subtract from A, add to B. If the process crashes (or the DB errors) after the subtract but before the add, account A is short and account B never gained it. Money disappeared, and the books no longer balance.",
+      pro: "Without atomicity, the debit and credit are independent statements. Any failure between them — a thrown exception, a connection drop, a deploy, a deadlock kill — leaves the system in a state that violates the invariant `sum(balances) == constant`. The window is real and observable: a reader between the two writes sees money that exists in neither account.",
+    },
+    code: { cap: "Two independent writes — no safety net", text: "await db.query(`UPDATE accounts SET balance = balance - $1 WHERE id = $2`, [amt, from]);\n// ── crash / error here = money vanished ──\nawait db.query(`UPDATE accounts SET balance = balance + $1 WHERE id = $2`, [amt, to]);" },
+    quiz: {
+      q: "The debit succeeds, then the service crashes before the credit runs. What is the resulting state?",
+      options: [
+        { t: "Account A is short the amount and B never received it — total money in the system dropped.", correct: true, why: "Right — the invariant 'total balance is conserved' is broken. The amount left A and never reached B." },
+        { t: "Nothing changed, because an incomplete transfer is automatically undone.", correct: false, why: "There's no automatic undo here — the two statements are independent. The debit already committed on its own." },
+        { t: "B received the money twice.", correct: false, why: "B never received it at all; only the debit ran." },
+        { t: "The database refuses the debit until the credit is also ready.", correct: false, why: "A plain UPDATE has no knowledge of a 'matching' credit; it commits on its own." },
+      ],
+    },
+  },
+  {
+    id: "P2", bucket: 1, title: "Why checks and retries alone don't fix it",
+    restate: "A teammate says: 'just re-run the transfer if it failed, or add a check that both writes happened.' Why isn't that enough on its own?",
+    eli: {
+      5: "If you try to move the coin again but you're not sure whether the first move half-worked, you might move two coins, or none — guessing doesn't make it safe.",
+      14: "A retry doesn't know how far the first attempt got. Did the debit land? If you retry blindly you might debit twice. And a 'did both happen?' check has a gap: between checking and fixing, another request can run. You're patching symptoms, not removing the window.",
+      pro: "Retries and reconciliation are compensating controls, not a fix for the root invariant violation. They race: the inconsistent window is observable by concurrent readers and writers, and a retry without an idempotency guarantee can double-apply. You need the two writes to be *one indivisible unit* so the window never exists — not a janitor that cleans it up afterward.",
+    },
+    quiz: {
+      q: "What is the core weakness of 'just retry the failed transfer' as the *only* safeguard?",
+      options: [
+        { t: "Retrying is slower than doing it once.", correct: false, why: "Speed isn't the issue — correctness is. Even an instant retry doesn't know how far the first attempt got." },
+        { t: "A blind retry doesn't know whether the debit already landed, so it can under- or double-apply, and the inconsistent window still existed in between.", correct: true, why: "Exactly — without atomicity the window is real and a retry can double-apply. You're cleaning up a hazard instead of preventing it." },
+        { t: "Retries are impossible in a distributed system.", correct: false, why: "Retries are entirely possible; the problem is doing them *safely* without atomicity + idempotency." },
+        { t: "The database forbids running the same transfer twice.", correct: false, why: "A plain database does not; that protection is exactly what you'd have to add (and atomicity is the foundation of it)." },
+      ],
+    },
+  },
+  {
+    id: "S1", bucket: 2, title: "The transaction — atomicity",
+    restate: "What does wrapping the two writes in BEGIN … COMMIT actually guarantee, and what happens on an error?",
+    eli: {
+      5: "Put both moves inside one magic box. Either both happen, or the box undoes everything — there's never a half-done move.",
+      14: "A transaction makes the debit and credit one all-or-nothing unit. BEGIN starts it; COMMIT makes both permanent together; if anything throws before COMMIT, ROLLBACK undoes the debit too. There is no observable state where one happened without the other.",
+      pro: "Atomicity (the 'A' in ACID): the transaction is the unit of failure. The DB buffers the writes and only makes them durable at COMMIT; on error or ROLLBACK it discards them as if they never ran. Concurrent transactions can't see uncommitted intermediate state (given proper isolation), so the 'money in neither account' window is eliminated by construction.",
+    },
+    code: { cap: "One indivisible unit — all or nothing", text: "await db.transaction(async (tx) => {\n  await tx.query(`UPDATE accounts SET balance = balance - $1 WHERE id = $2`, [amt, from]);\n  await tx.query(`UPDATE accounts SET balance = balance + $1 WHERE id = $2`, [amt, to]);\n}); // COMMIT here; any throw inside → ROLLBACK (debit undone too)" },
+    quiz: {
+      q: "Inside the transaction, the credit throws an error. What happens to the debit?",
+      options: [
+        { t: "It stays applied — only the credit is rolled back.", correct: false, why: "No — that would reintroduce the exact inconsistency. Rollback undoes the *whole* transaction." },
+        { t: "It is rolled back too — the transaction is all-or-nothing, so neither write takes effect.", correct: true, why: "Right — atomicity means the debit and credit commit together or not at all. The error rolls back both." },
+        { t: "The database commits the debit and retries the credit automatically.", correct: false, why: "There's no auto-retry; an unhandled error rolls the whole transaction back." },
+        { t: "Half the amount is applied to each.", correct: false, why: "Transactions don't apply partial amounts; it's all-or-nothing at the statement level too." },
+      ],
+    },
+  },
+  {
+    id: "S2", bucket: 2, title: "Isolation — and its trade-off",
+    restate: "Two transfers touch the same account at the same time. Why does atomicity alone not protect you, and what does isolation add (and cost)?",
+    eli: {
+      5: "If two people grab the same jar at once, they can both think it has ten coins and each take five — and now it's wrong. Isolation makes them take turns.",
+      14: "Atomicity is about *one* transaction being all-or-nothing. Isolation is about *concurrent* transactions not stepping on each other — e.g. two transfers both reading balance 100 and both writing 90, losing one update. Higher isolation (locking) prevents that, but it costs throughput because transactions wait on each other.",
+      pro: "Atomicity ≠ isolation. Without sufficient isolation you get anomalies — lost updates, dirty/non-repeatable reads — even though each transaction is individually atomic. Serializable isolation (or explicit row locks / `SELECT … FOR UPDATE`) serializes conflicting access, at the cost of contention and reduced concurrency. It's a correctness-vs-throughput dial, chosen per workload.",
+    },
+    quiz: {
+      q: "Two concurrent transfers each read an account's balance as 100 and each write 100 − 10. With no isolation protection, what's the bug?",
+      options: [
+        { t: "A deadlock — neither transfer can proceed.", correct: false, why: "Not necessarily a deadlock; the classic bug here is a silent lost update, not a stall." },
+        { t: "A lost update — both based their write on 100, so one of the two −10 deductions is silently overwritten.", correct: true, why: "Right — final balance is 90 instead of 80. One deduction vanished. Isolation (or a row lock) serializes them to prevent it." },
+        { t: "Both writes are rejected because the values conflict.", correct: false, why: "Plain writes don't detect this conflict on their own; that's precisely what isolation/locking adds." },
+        { t: "The balance becomes 80 correctly, because transactions always serialize.", correct: false, why: "They do NOT always serialize — that's the point of choosing an isolation level. At low isolation you get 90." },
+      ],
+    },
+  },
+  {
+    id: "C1", bucket: 3, title: "ACID, and what breaks without atomicity",
+    restate: "Atomicity is the 'A' in ACID. In your own words, what is the downstream cost of dropping it — who feels the pain and how?",
+    eli: {
+      5: "If the magic box breaks, the books stop adding up — and everyone who counts the coins later gets a different wrong answer.",
+      14: "Without atomicity, your data can hold states that should be impossible (money in neither account). Every downstream consumer — reports, reconciliation, the user's balance, an auditor — now has to cope with corruption that should never exist. You trade a one-time design cost for permanent, spreading cleanup cost.",
+      pro: "Atomicity is a *foundational invariant* other layers assume. Drop it and the corruption is load-bearing: analytics double-count or under-count, reconciliation jobs flag phantom discrepancies, support can't explain balances, and a regulator/auditor sees books that don't foot. The bug isn't local — it propagates into every system that trusts the data. Cheap to prevent at write time; expensive and viral to clean up after.",
+    },
+    quiz: {
+      q: "Why is a missing-atomicity bug considered worse than a typical local bug?",
+      options: [
+        { t: "It makes the transfer endpoint slower.", correct: false, why: "Performance isn't the issue; data-integrity corruption is." },
+        { t: "It corrupts a foundational invariant that many downstream systems trust, so the damage propagates instead of staying local.", correct: true, why: "Right — reports, reconciliation, support, audit all assume the books balance. Break that and the corruption spreads everywhere." },
+        { t: "It only affects the developer who wrote it.", correct: false, why: "The opposite — it affects everyone consuming the data, often long after and far from the original code." },
+        { t: "It can always be fixed automatically later.", correct: false, why: "Reconciling silent corruption after the fact is hard, lossy, and sometimes impossible — far costlier than preventing it." },
+      ],
+    },
+  },
+];
+/* =========================================================================
+   ENGINE — do not edit below this line when authoring a new lesson.
+   ========================================================================= */
+(function () {
+  "use strict";
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const el = (tag, props = {}, kids = []) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "html") throw new Error("innerHTML is not allowed in the engine");
+      else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of [].concat(kids)) if (kid) n.appendChild(kid);
+    return n;
+  };
+  const paras = (txt) => txt.split("\n").map((line) => el("p", { text: line }));
+
+  // -- persistence -----------------------------------------------------------
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (_) { state = {}; }
+  const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} };
+  const itemState = (id) => (state[id] = state[id] || { restate: "", eli: 14, revealed: false, mastered: false, pickedCorrect: false });
+
+  // deterministic per-item shuffle so options don't reshuffle on every render,
+  // but correct-answer position still varies across items.
+  function shuffledOptions(item) {
+    const arr = item.quiz.options.map((o, i) => ({ o, i }));
+    let seed = 0; for (const c of item.id) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+    for (let i = arr.length - 1; i > 0; i--) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      const j = seed % (i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  const TOTAL = LESSON.length;
+  const masteredCount = () => LESSON.filter((it) => itemState(it.id).mastered).length;
+
+  // -- render ----------------------------------------------------------------
+  const root = $("#root");
+  function render() {
+    root.textContent = "";
+    for (const bnum of [1, 2, 3]) {
+      const items = LESSON.filter((it) => it.bucket === bnum);
+      if (!items.length) continue;
+      const sec = el("section", { class: "bucket" });
+      sec.appendChild(el("h2", {}, [
+        el("span", { class: "n", text: "Bucket " + bnum }),
+        el("span", { text: BUCKETS[bnum].name }),
+      ]));
+      sec.appendChild(el("p", { class: "blurb", text: BUCKETS[bnum].blurb }));
+      for (const it of items) sec.appendChild(card(it));
+      root.appendChild(sec);
+    }
+    updateGate();
+  }
+
+  function badge(st) {
+    if (st.mastered) return el("span", { class: "badge done", text: "Mastered" });
+    if (st.revealed || st.restate) return el("span", { class: "badge ip", text: "In progress" });
+    return el("span", { class: "badge ns", text: "Not started" });
+  }
+
+  function card(it) {
+    const st = itemState(it.id);
+    const c = el("div", { class: "card", id: "card-" + it.id });
+    c.appendChild(el("div", { class: "head" }, [
+      badge(st),
+      el("h3", { text: it.id + " — " + it.title }),
+    ]));
+    const body = el("div", { class: "body" });
+
+    // restate-first
+    const ta = el("textarea", { "aria-label": "Restate your understanding for " + it.id, placeholder: "Type your current understanding…" });
+    ta.value = st.restate || "";
+    ta.addEventListener("input", () => { st.restate = ta.value; save(); refreshBadge(it.id); });
+    body.appendChild(el("div", { class: "restate" }, [
+      el("label", {}, [document.createTextNode("Restate first  "), el("span", { class: "hint", text: "(say it in your own words before you reveal the teaching)" })]),
+      el("p", { text: it.restate, class: "hint" }),
+      ta,
+    ]));
+
+    // reveal teaching
+    const teachWrap = el("div", { class: "teach", hidden: st.revealed ? null : "hidden" });
+    buildTeach(teachWrap, it, st);
+    const revealBtn = el("button", { class: "primary", type: "button", text: st.revealed ? "Teaching shown" : "Reveal the teaching" });
+    revealBtn.disabled = st.revealed;
+    revealBtn.addEventListener("click", () => {
+      st.revealed = true; save(); teachWrap.removeAttribute("hidden");
+      revealBtn.disabled = true; revealBtn.textContent = "Teaching shown"; refreshBadge(it.id);
+    });
+    body.appendChild(el("div", { class: "row" }, [revealBtn]));
+    body.appendChild(teachWrap);
+
+    c.appendChild(body);
+    return c;
+  }
+
+  function buildTeach(wrap, it, st) {
+    wrap.textContent = "";
+    // ELI tabs
+    const levels = [["5", "ELI5"], ["14", "ELI14"], ["pro", "ELI-pro"]];
+    const tabs = el("div", { class: "eli-tabs", role: "tablist", "aria-label": "Explanation depth" });
+    const content = el("div", { class: "eli-content" });
+    const draw = (lvl) => {
+      content.textContent = "";
+      paras(it.eli[lvl]).forEach((p) => content.appendChild(p));
+      if (it.code) {
+        const pre = el("pre", { class: "code" }, [el("span", { class: "cap", text: it.code.cap })]);
+        pre.appendChild(document.createTextNode(it.code.text));
+        content.appendChild(pre);
+      }
+      [...tabs.children].forEach((b) => b.setAttribute("aria-selected", b.dataset.lvl === lvl ? "true" : "false"));
+      st.eli = lvl; save();
+    };
+    for (const [lvl, label] of levels) {
+      const b = el("button", { type: "button", role: "tab", text: label });
+      b.dataset.lvl = lvl;
+      b.addEventListener("click", () => draw(lvl));
+      tabs.appendChild(b);
+    }
+    wrap.appendChild(tabs);
+    wrap.appendChild(content);
+    draw(st.eli || "14");
+
+    // quiz
+    wrap.appendChild(buildQuiz(it, st));
+  }
+
+  function buildQuiz(it, st) {
+    const q = el("div", { class: "quiz" });
+    q.appendChild(el("p", { class: "q", text: "Quiz — " + it.quiz.q }));
+    const form = el("div", { class: "opts" });
+    const opts = shuffledOptions(it);
+    let chosen = null;
+    const verdict = el("p", { class: "verdict" });
+
+    opts.forEach(({ o }, idx) => {
+      const id = it.id + "-opt-" + idx;
+      const input = el("input", { type: "radio", name: it.id + "-quiz", id });
+      const lab = el("label", { class: "opt", for: id }, [
+        input, document.createTextNode(o.t),
+        el("span", { class: "why", text: (o.correct ? "Correct. " : "Not it. ") + o.why }),
+      ]);
+      input.addEventListener("change", () => { chosen = o; submit.disabled = false; });
+      form.appendChild(lab);
+    });
+
+    const submit = el("button", { class: "primary", type: "button", text: "Submit answer", disabled: "disabled" });
+    const reveal = () => {
+      form.classList.add("answered");
+      [...form.children].forEach((lab, i) => {
+        const o = opts[i].o;
+        lab.querySelector("input").disabled = true;
+        if (o.correct) lab.classList.add("correct");
+        if (o === chosen && !o.correct) lab.classList.add("wrong-pick");
+      });
+      if (chosen && chosen.correct) {
+        verdict.textContent = "✅ Correct — item mastered.";
+        verdict.className = "verdict ok";
+        st.mastered = true; st.pickedCorrect = true; save();
+        refreshBadge(it.id); updateGate(); submit.hidden = true;
+      } else {
+        verdict.textContent = "Not quite — read why each option is right or wrong, then try again.";
+        verdict.className = "verdict no";
+        submit.textContent = "Try again"; submit.disabled = true;
+        // allow re-pick
+        [...form.children].forEach((lab, i) => {
+          lab.classList.remove("answered");
+          const input = lab.querySelector("input");
+          input.disabled = false; input.checked = false;
+        });
+        form.classList.remove("answered");
+        // show rationales but let them re-answer
+        [...form.children].forEach((lab) => lab.querySelector(".why").style.display = "block");
+      }
+    };
+    submit.addEventListener("click", reveal);
+
+    // if already mastered from a previous session, render in solved state
+    if (st.mastered) {
+      form.classList.add("answered");
+      [...form.children].forEach((lab, i) => {
+        lab.querySelector("input").disabled = true;
+        if (opts[i].o.correct) { lab.classList.add("correct"); lab.querySelector("input").checked = true; }
+      });
+      verdict.textContent = "✅ Mastered (saved from a previous visit).";
+      verdict.className = "verdict ok";
+      submit.hidden = true;
+    }
+
+    q.appendChild(form);
+    q.appendChild(el("div", { class: "row" }, [submit]));
+    q.appendChild(verdict);
+    return q;
+  }
+
+  function refreshBadge(id) {
+    const card = document.getElementById("card-" + id);
+    if (!card) return;
+    const head = card.querySelector(".head");
+    const old = head.querySelector(".badge");
+    const fresh = badge(itemState(id));
+    head.replaceChild(fresh, old);
+  }
+
+  // -- gate + finale ---------------------------------------------------------
+  function updateGate() {
+    const done = masteredCount();
+    const all = done === TOTAL;
+    $("#gateBar").style.width = (100 * done / TOTAL) + "%";
+    $("#gateCount").textContent = done + " / " + TOTAL;
+    $("#gateState").textContent = all ? "VERIFIED ✅" : "PENDING";
+    $("#gate").classList.toggle("verified", all);
+
+    const finale = $("#finale");
+    finale.classList.toggle("locked", !all);
+    $("#finaleSeal").textContent = all ? "🧭" : "🔒";
+    if (all) {
+      $("#finaleTitle").textContent = "Comprehension gate: VERIFIED ✅";
+      $("#finaleText").textContent = "You mastered every item. In a live /teach session this is where Sage stamps the ledger Comprehension: verified and writes your honest assessment.";
+    } else {
+      $("#finaleTitle").textContent = "Comprehension gate: " + (TOTAL - done) + " item(s) to go";
+      $("#finaleText").textContent = "Master every item above to unlock the gate.";
+    }
+  }
+
+  $("#resetBtn").addEventListener("click", () => {
+    if (!confirm("Reset all progress for this lesson in this browser?")) return;
+    state = {}; save(); render();
+  });
+
+  $("#footStamp").textContent = "Self-contained · offline · your progress is stored only in this browser (key: " + STORAGE_KEY + ").";
+
+  render();
+})();
+</script>
+</body>
+</html>
